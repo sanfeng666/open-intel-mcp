@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.sanfeng666/open-intel-mcp",
+  "title": "OpenIntel: Prediction Markets, Direct ATS Jobs & B2B Domain Enrichment",
+  "description": "Zero-auth remote MCP for Kalshi & Polymarket odds, 125+ ATS jobs, and B2B domain tech enrichment.",
+  "version": "1.0.0",
+  "websiteUrl": "https://github.com/sanfeng666/open-intel-mcp",
+  "repository": {
+    "url": "https://github.com/sanfeng666/open-intel-mcp",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://rapidapi-edge-hub.rapidapi-edge-hub.workers.dev/mcp"
+    }
+  ]
+}
