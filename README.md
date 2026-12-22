@@ -10,6 +10,7 @@
 
 ## Live Remote MCP Endpoint (No Install, No Auth)
 
+- **Official MCP Registry ID**: [`io.github.sanfeng666/open-intel-mcp`](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.sanfeng666%2Fopen-intel-mcp/versions/latest)
 - **Endpoint**: `https://rapidapi-edge-hub.rapidapi-edge-hub.workers.dev/mcp`
 - **Transport**: `streamable-http` (JSON-RPC 2.0, MCP `2025-03-26` & `2024-11-05`)
 - **Authentication**: `none` (free interactive tier; zero signup required)
