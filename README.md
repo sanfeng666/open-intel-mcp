@@ -1,4 +1,6 @@
 # OpenIntel Remote MCP Server
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-sanfeng666-open-intel-mcp-e1e7ca84/badge.svg)](https://www.tensorblock.co/mcp/servers/github-sanfeng666-open-intel-mcp-e1e7ca84)
+
 
 **Zero-install, zero-API-key Remote Model Context Protocol (MCP) server** running on Cloudflare Workers (`Streamable HTTP`) that gives AI agents (Claude Desktop, Claude Code, Cursor, Windsurf, VS Code Copilot, n8n MCP Client) instant real-time access to:
 
