@@ -1,0 +1,28 @@
+{
+  "name": "open-intel-mcp",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Zero-install Remote MCP Server (Streamable HTTP + stdio bridge) for Kalshi & Polymarket Prediction Markets, 125+ Direct ATS Jobs, and Pure-HTTP B2B Domain Enrichment.",
+  "bin": {
+    "open-intel-mcp": "./bin/open-intel-mcp.mjs"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "remote-mcp",
+    "prediction-markets",
+    "kalshi",
+    "polymarket",
+    "ats-jobs",
+    "b2b-enrichment",
+    "cloudflare-workers"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sanfeng666/open-intel-mcp.git"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
