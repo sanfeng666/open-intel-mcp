@@ -1,5 +1,7 @@
 # OpenIntel Remote MCP Server
 
+[![OpenIntel MCP connector](https://glama.ai/mcp/connectors/io.github.sanfeng666/open-intel-mcp/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.sanfeng666/open-intel-mcp)
+
 **Zero-install, zero-API-key Remote Model Context Protocol (MCP) server** running on Cloudflare Workers (`Streamable HTTP`) that gives AI agents (Claude Desktop, Claude Code, Cursor, Windsurf, VS Code Copilot, n8n MCP Client) instant real-time access to:
 
 1. **Unified Prediction Markets (`Kalshi` + `Polymarket`)**: Live Yes/No odds, implied probabilities, bid/ask spreads, 24h price movers, volume, and liquidity—with synthetic Kalshi parlay legs (`mve_collection_ticker`) filtered out.
@@ -11,6 +13,8 @@
 ## Live Remote MCP Endpoint (No Install, No Auth)
 
 - **Official MCP Registry ID**: [`io.github.sanfeng666/open-intel-mcp`](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.sanfeng666%2Fopen-intel-mcp/versions/latest)
+- **Glama Connector Profile**: [`glama.ai/mcp/connectors/io.github.sanfeng666/open-intel-mcp`](https://glama.ai/mcp/connectors/io.github.sanfeng666/open-intel-mcp)
+- **TensorBlock MCP Index**: [`tensorblock.co/mcp/servers/github-sanfeng666-open-intel-mcp-e1e7ca84`](https://tensorblock.co/mcp/servers/github-sanfeng666-open-intel-mcp-e1e7ca84)
 - **Endpoint**: `https://rapidapi-edge-hub.rapidapi-edge-hub.workers.dev/mcp`
 - **Transport**: `streamable-http` (JSON-RPC 2.0, MCP `2025-03-26` & `2024-11-05`)
 - **Authentication**: `none` (free interactive tier; zero signup required)
