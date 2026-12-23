@@ -12,6 +12,7 @@
 
 ## Live Remote MCP Endpoint (No Install, No Auth)
 
+- **Homepage & Docs**: [`sanfeng666.github.io/open-intel-mcp`](https://sanfeng666.github.io/open-intel-mcp/)
 - **Official MCP Registry ID**: [`io.github.sanfeng666/open-intel-mcp`](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.sanfeng666%2Fopen-intel-mcp/versions/latest)
 - **Glama Connector Profile**: [`glama.ai/mcp/connectors/io.github.sanfeng666/open-intel-mcp`](https://glama.ai/mcp/connectors/io.github.sanfeng666/open-intel-mcp)
 - **TensorBlock MCP Index**: [`tensorblock.co/mcp/servers/github-sanfeng666-open-intel-mcp-e1e7ca84`](https://tensorblock.co/mcp/servers/github-sanfeng666-open-intel-mcp-e1e7ca84)

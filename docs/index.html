@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpenIntel Remote MCP Server — Prediction Markets, Direct ATS Jobs &amp; B2B Domain Enrichment</title>
+  <meta name="description" content="Zero-auth Streamable HTTP Remote MCP Server on Cloudflare Workers: Kalshi &amp; Polymarket live odds, 125+ direct ATS job boards, and pure-HTTP B2B domain email/DNS/tech enrichment.">
+  <link rel="canonical" href="https://sanfeng666.github.io/open-intel-mcp/">
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #121826;
+      --surface-2: #182133;
+      --border: #263249;
+      --text: #e6edf7;
+      --muted: #98a6be;
+      --accent: #4f9cff;
+      --accent-soft: rgba(79, 156, 255, 0.14);
+      --green: #3ddc97;
+      --code-bg: #080c13;
+      --radius: 10px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 36px 20px 72px; }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 28px;
+      margin-bottom: 32px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--green);
+      background: rgba(61, 220, 151, 0.1);
+      border: 1px solid rgba(61, 220, 151, 0.3);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(28px, 4vw, 40px);
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+    }
+    .lead {
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-size: 16px;
+      max-width: 760px;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .badges img { height: 28px; vertical-align: middle; border-radius: 4px; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .pill:hover { border-color: var(--accent); text-decoration: none; }
+    .endpoint-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+    .endpoint-url {
+      font-family: var(--mono);
+      font-size: 14px;
+      color: var(--green);
+      word-break: break-all;
+    }
+    .btn {
+      cursor: pointer;
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--text);
+    }
+    .btn:hover { background: rgba(79, 156, 255, 0.25); }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .meta-row strong { color: var(--text); }
+    section { margin-top: 40px; }
+    h2 {
+      font-size: 21px;
+      margin: 0 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    h3 { font-size: 15px; margin: 18px 0 8px; color: var(--text); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+    .card h3 { margin-top: 0; font-size: 16px; }
+    .card p { margin: 8px 0 0; font-size: 14px; color: var(--muted); }
+    pre {
+      margin: 0;
+      padding: 14px 16px;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.5;
+      color: #d6e2f5;
+    }
+    code {
+      font-family: var(--mono);
+      font-size: 0.92em;
+      background: var(--surface-2);
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+    pre code { background: none; padding: 0; font-size: inherit; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; background: var(--surface); }
+    th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: var(--surface-2); font-weight: 600; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    tr:last-child td { border-bottom: none; }
+    .dir-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .dir-card {
+      display: block;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      color: var(--text);
+    }
+    .dir-card:hover { border-color: var(--accent); text-decoration: none; }
+    .dir-card .dir-name { font-weight: 600; font-size: 15px; color: var(--accent); }
+    .dir-card .dir-desc { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    footer {
+      margin-top: 56px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="eyebrow">Live Remote MCP &middot; Zero Auth &middot; Cloudflare Workers</div>
+      <h1>OpenIntel Remote MCP Server</h1>
+      <p class="lead">
+        Zero-install, zero-API-key Model Context Protocol (MCP) server over Streamable HTTP giving AI agents real-time access to unified Kalshi &amp; Polymarket prediction odds, 125+ direct company ATS job boards, and pure-HTTP B2B domain intelligence.
+      </p>
+
+      <div class="badges">
+        <a href="https://glama.ai/mcp/connectors/io.github.sanfeng666/open-intel-mcp" target="_blank" rel="noopener">
+          <img src="https://glama.ai/mcp/connectors/io.github.sanfeng666/open-intel-mcp/badges/score.svg" alt="OpenIntel MCP connector on Glama">
+        </a>
+        <a class="pill" href="https://glama.ai/mcp/connectors/io.github.sanfeng666/open-intel-mcp" target="_blank" rel="noopener">Glama Connector</a>
+        <a class="pill" href="https://tensorblock.co/mcp/servers/github-sanfeng666-open-intel-mcp-e1e7ca84" target="_blank" rel="noopener">TensorBlock MCP Index</a>
+        <a class="pill" href="https://registry.modelcontextprotocol.io/v0.1/servers/io.github.sanfeng666%2Fopen-intel-mcp/versions/latest" target="_blank" rel="noopener">Official MCP Registry</a>
+        <a class="pill" href="https://github.com/sanfeng666/open-intel-mcp" target="_blank" rel="noopener">GitHub Source</a>
+      </div>
+
+      <div class="endpoint-box">
+        <div>
+          <div style="font-size: 12px; color: var(--muted); margin-bottom: 2px;">Streamable HTTP Endpoint</div>
+          <div class="endpoint-url" id="endpoint-url">https://rapidapi-edge-hub.rapidapi-edge-hub.workers.dev/mcp</div>
+        </div>
+        <button class="btn" type="button" onclick="copyText('https://rapidapi-edge-hub.rapidapi-edge-hub.workers.dev/mcp', this)">Copy Endpoint</button>
+      </div>
+
+      <div class="meta-row">
+        <span><strong>Registry ID:</strong> <code>io.github.sanfeng666/open-intel-mcp</code></span>
+        <span><strong>Transport:</strong> Streamable HTTP (<code>2025-03-26</code> &amp; <code>2024-11-05</code>)</span>
+        <span><strong>Auth:</strong> None (free interactive tier)</span>
+        <span><strong>Tools:</strong> 5 read-only</span>
+      </div>
+    </header>
+
+    <section id="capabilities">
+      <h2>Three Real-Time Intelligence Engines</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>Unified Prediction Markets</h3>
+          <p>Live Kalshi (Trade API v2) and Polymarket (Gamma API) Yes/No odds, implied probabilities, bid/ask spreads, 24h movers, volume, and liquidity with synthetic Kalshi parlay legs filtered out.</p>
+        </div>
+        <div class="card">
+          <h3>125+ Direct Company ATS Jobs</h3>
+          <p>Structured open roles pulled directly from official Greenhouse, Ashby, Lever, and SmartRecruiters JSON endpoints across OpenAI, Anthropic, Stripe, Databricks, Linear, Vercel, Coinbase, and more.</p>
+        </div>
+        <div class="card">
+          <h3>Pure-HTTP B2B Domain Intel</h3>
+          <p>Cloudflare-decoded emails, phones, RFC 7505 Null-MX &amp; RFC 5321 A/AAAA mail routing, SPF/DMARC posture, social/careers/ATS links, and 100+ HTML + DNS TXT SaaS tech signals.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="connect">
+      <h2>Quick Connect</h2>
+
+      <h3>Claude Code (CLI)</h3>
+      <pre><code>claude mcp add --transport http open-intel https://rapidapi-edge-hub.rapidapi-edge-hub.workers.dev/mcp</code></pre>
+
+      <h3>Cursor / Windsurf / VS Code (<code>mcp.json</code>)</h3>
+      <pre><code>{
+  "mcpServers": {
+    "open-intel": {
+      "url": "https://rapidapi-edge-hub.rapidapi-edge-hub.workers.dev/mcp"
+    }
+  }
+}</code></pre>
+
+      <h3>Claude Desktop (via <code>mcp-remote</code>)</h3>
+      <pre><code>{
+  "mcpServers": {
+    "open-intel": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "https://rapidapi-edge-hub.rapidapi-edge-hub.workers.dev/mcp"]
+    }
+  }
+}</code></pre>
+
+      <h3>n8n (Native MCP Client Tool Node)</h3>
+      <pre><code>Endpoint URL:     https://rapidapi-edge-hub.rapidapi-edge-hub.workers.dev/mcp
+Server Transport: HTTP Streamable
+Authentication:   None</code></pre>
+
+      <h3>Verify Live with cURL</h3>
+      <pre><code>curl -s -X POST "https://rapidapi-edge-hub.rapidapi-edge-hub.workers.dev/mcp" \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'</code></pre>
+    </section>
+
+    <section id="tools">
+      <h2>Available MCP Tools (5 Read-Only Tools)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tool</th>
+              <th>Description</th>
+              <th>Example Arguments</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>query_prediction_markets</code></td>
+              <td>Query live Kalshi &amp; Polymarket Yes/No odds, spreads, volume, and liquidity in one normalized schema (up to 10/call).</td>
+              <td><code>{"platforms":"kalshi,polymarket","query":"fed,ai","limit":5}</code></td>
+            </tr>
+            <tr>
+              <td><code>get_prediction_market_movers</code></td>
+              <td>Top 24-hour probability movers across Kalshi &amp; Polymarket above a minimum volume floor.</td>
+              <td><code>{"minVolume24h":5000,"limit":5}</code></td>
+            </tr>
+            <tr>
+              <td><code>search_direct_ats_jobs</code></td>
+              <td>Search live open tech/AI/fintech roles directly from 125+ company ATS JSON boards with salary &amp; remote filters.</td>
+              <td><code>{"sectors":"AI,DevTools","remoteOnly":true,"minSalaryUsd":180000,"limit":5}</code></td>
+            </tr>
+            <tr>
+              <td><code>list_ats_companies_directory</code></td>
+              <td>Browse the 125+ verified companies and their official ATS identifiers by sector or platform.</td>
+              <td><code>{"sector":"AI"}</code></td>
+            </tr>
+            <tr>
+              <td><code>enrich_b2b_domain</code></td>
+              <td>Extract decoded contact emails, RFC 7505/5321 MX/DMARC posture, socials, ATS links, and 100+ SaaS tech signals.</td>
+              <td><code>{"domain":"stripe.com"}</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="directories">
+      <h2>Verified Directories &amp; Listings</h2>
+      <p style="color: var(--muted); margin-top: 0;">
+        OpenIntel Remote MCP is published in the Official MCP Registry and indexed on public MCP directories with live endpoint health verification:
+      </p>
+      <div class="dir-list">
+        <a class="dir-card" href="https://glama.ai/mcp/connectors/io.github.sanfeng666/open-intel-mcp" target="_blank" rel="noopener">
+          <div class="dir-name">Glama MCP Connector &rarr;</div>
+          <div class="dir-desc">Live tool quality inspection, endpoint uptime monitoring, and connector badge for <code>io.github.sanfeng666/open-intel-mcp</code>.</div>
+        </a>
+        <a class="dir-card" href="https://tensorblock.co/mcp/servers/github-sanfeng666-open-intel-mcp-e1e7ca84" target="_blank" rel="noopener">
+          <div class="dir-name">TensorBlock MCP Index &rarr;</div>
+          <div class="dir-desc">Listed in TensorBlock Awesome MCP Servers with one-click client install configurations.</div>
+        </a>
+        <a class="dir-card" href="https://registry.modelcontextprotocol.io/v0.1/servers/io.github.sanfeng666%2Fopen-intel-mcp/versions/latest" target="_blank" rel="noopener">
+          <div class="dir-name">Official MCP Registry &rarr;</div>
+          <div class="dir-desc">Verified <code>io.github.sanfeng666/open-intel-mcp</code> manifest published via GitHub OIDC.</div>
+        </a>
+      </div>
+    </section>
+
+    <section id="bulk">
+      <h2>High-Volume REST APIs &amp; Bulk Pipelines</h2>
+      <p style="color: var(--muted); margin-top: 0;">
+        The public Remote MCP endpoint is free for interactive agent calls (capped at 10 markets/jobs or 1 domain per call). For batch enrichment, scheduled datasets, or production throughput:
+      </p>
+      <div class="grid">
+        <div class="card">
+          <h3>RapidAPI Hub Edge REST APIs</h3>
+          <p>Up to 200 items/call on Cloudflare Workers edge, free tier included:</p>
+          <ul style="padding-left: 18px; margin: 10px 0 0; font-size: 14px;">
+            <li><a href="https://rapidapi.com/%E5%BC%A0%E4%B8%89%E4%B8%B0/api/kalshi-and-polymarket-prediction-markets-odds-api" target="_blank" rel="noopener">Kalshi &amp; Polymarket Odds API</a></li>
+            <li><a href="https://rapidapi.com/%E5%BC%A0%E4%B8%89%E4%B8%B0/api/direct-ats-jobs-api-greenhouse-ashby-lever1" target="_blank" rel="noopener">Direct ATS Jobs API</a></li>
+            <li><a href="https://rapidapi.com/%E5%BC%A0%E4%B8%89%E4%B8%B0/api/website-contact-email-mx-and-tech-stack-enricher" target="_blank" rel="noopener">B2B Domain &amp; Tech Stack Enricher</a></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Apify Store Bulk Actors</h3>
+          <p>Pay-Per-Event cloud pipelines with zero startup fee:</p>
+          <ul style="padding-left: 18px; margin: 10px 0 0; font-size: 14px;">
+            <li><a href="https://apify.com/dreamy_dobsonfly/apify-domain-enricher" target="_blank" rel="noopener">B2B Domain Contact &amp; Tech Enricher ($2.50/1k)</a></li>
+            <li><a href="https://apify.com/dreamy_dobsonfly/apify-ats-jobs-api" target="_blank" rel="noopener">ATS Career Site Jobs API ($1.50/1k)</a></li>
+            <li><a href="https://apify.com/dreamy_dobsonfly/apify-shopify-woo-scraper" target="_blank" rel="noopener">Shopify &amp; WooCommerce Scraper ($1.00/1k)</a></li>
+            <li><a href="https://apify.com/dreamy_dobsonfly/apify-substack-scraper" target="_blank" rel="noopener">Substack Archive Markdown API ($1.00/1k)</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span>OpenIntel Remote MCP Server &middot; MIT License</span>
+      <span>
+        <a href="https://github.com/sanfeng666/open-intel-mcp" target="_blank" rel="noopener">GitHub</a> &middot;
+        <a href="https://glama.ai/mcp/connectors/io.github.sanfeng666/open-intel-mcp" target="_blank" rel="noopener">Glama</a> &middot;
+        <a href="https://tensorblock.co/mcp/servers/github-sanfeng666-open-intel-mcp-e1e7ca84" target="_blank" rel="noopener">TensorBlock</a>
+      </span>
+    </footer>
+  </div>
+
+  <script>
+    function copyText(text, btn) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          var prev = btn.textContent;
+          btn.textContent = "Copied";
+          setTimeout(function () { btn.textContent = prev; }, 1600);
+        });
+      }
+    }
+  </script>
+</body>
+</html>
