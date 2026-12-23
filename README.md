@@ -1,6 +1,8 @@
 # OpenIntel Remote MCP Server
 
 [![OpenIntel MCP connector](https://glama.ai/mcp/connectors/io.github.sanfeng666/open-intel-mcp/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.sanfeng666/open-intel-mcp)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-sanfeng666-open-intel-mcp-e1e7ca84/badge.svg)](https://www.tensorblock.co/mcp/servers/github-sanfeng666-open-intel-mcp-e1e7ca84)
+[![Listed in Awesome MCP Servers](https://sagargupta.online/awesome-mcp-servers/badge.svg)](https://github.com/Sagargupta16/awesome-mcp-servers)
 
 **Zero-install, zero-API-key Remote Model Context Protocol (MCP) server** running on Cloudflare Workers (`Streamable HTTP`) that gives AI agents (Claude Desktop, Claude Code, Cursor, Windsurf, VS Code Copilot, n8n MCP Client) instant real-time access to:
 
@@ -15,7 +17,9 @@
 - **Homepage & Docs**: [`sanfeng666.github.io/open-intel-mcp`](https://sanfeng666.github.io/open-intel-mcp/)
 - **Official MCP Registry ID**: [`io.github.sanfeng666/open-intel-mcp`](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.sanfeng666%2Fopen-intel-mcp/versions/latest)
 - **Glama Connector Profile**: [`glama.ai/mcp/connectors/io.github.sanfeng666/open-intel-mcp`](https://glama.ai/mcp/connectors/io.github.sanfeng666/open-intel-mcp)
-- **TensorBlock MCP Index**: [`tensorblock.co/mcp/servers/github-sanfeng666-open-intel-mcp-e1e7ca84`](https://tensorblock.co/mcp/servers/github-sanfeng666-open-intel-mcp-e1e7ca84)
+- **TensorBlock MCP Index**: [`tensorblock.co/mcp/servers/github-sanfeng666-open-intel-mcp-e1e7ca84`](https://www.tensorblock.co/mcp/servers/github-sanfeng666-open-intel-mcp-e1e7ca84) (Claimed by `@sanfeng666`)
+- **Awesome MCP Servers Directory**: [`sagargupta.online/awesome-mcp-servers`](https://sagargupta.online/awesome-mcp-servers/?q=OpenIntel%20Remote%20MCP%20Server)
+- **Machine-Readable Agent Guide (`llms.txt`)**: [`sanfeng666.github.io/open-intel-mcp/llms.txt`](https://sanfeng666.github.io/open-intel-mcp/llms.txt)
 - **Endpoint**: `https://rapidapi-edge-hub.rapidapi-edge-hub.workers.dev/mcp`
 - **Transport**: `streamable-http` (JSON-RPC 2.0, MCP `2025-03-26` & `2024-11-05`)
 - **Authentication**: `none` (free interactive tier; zero signup required)

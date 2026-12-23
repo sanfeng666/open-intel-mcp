@@ -1,0 +1,34 @@
+# OpenIntel Remote MCP Server
+
+> Zero-install, zero-API-key Streamable HTTP Remote MCP Server on Cloudflare Workers exposing 5 read-only real-time data tools for AI agents.
+
+## Connection
+
+- Endpoint: https://rapidapi-edge-hub.rapidapi-edge-hub.workers.dev/mcp
+- Transport: streamable-http (JSON-RPC 2.0, MCP 2025-03-26 & 2024-11-05)
+- Authentication: none (free interactive tier; capped at 10 markets/jobs or 1 domain per call)
+- Official MCP Registry ID: io.github.sanfeng666/open-intel-mcp
+- Homepage: https://sanfeng666.github.io/open-intel-mcp/
+- Source: https://github.com/sanfeng666/open-intel-mcp
+
+## Tools (5 Read-Only)
+
+- `query_prediction_markets`: Live Kalshi (Trade API v2, synthetic parlays filtered) and Polymarket (Gamma API) Yes/No odds, implied probabilities, spreads, volume, and liquidity.
+- `get_prediction_market_movers`: Top 24-hour probability movers across Kalshi and Polymarket above a volume floor.
+- `search_direct_ats_jobs`: Live open roles pulled directly from 125+ company ATS JSON endpoints (Greenhouse, Ashby, Lever, SmartRecruiters) with salary and remote filters.
+- `list_ats_companies_directory`: Browse the 125+ verified company ATS board identifiers by sector or platform.
+- `enrich_b2b_domain`: Pure-HTTP B2B domain enrichment — Cloudflare-decoded contact emails, phones, socials, RFC 7505/5321 MX/SPF/DMARC routing, and 100+ HTML + DNS TXT SaaS tech signals.
+
+## Verified Listings
+
+- Glama Connector: https://glama.ai/mcp/connectors/io.github.sanfeng666/open-intel-mcp
+- TensorBlock MCP Index (Maintainer Claimed): https://www.tensorblock.co/mcp/servers/github-sanfeng666-open-intel-mcp-e1e7ca84
+- Awesome MCP Servers: https://sagargupta.online/awesome-mcp-servers/?q=OpenIntel%20Remote%20MCP%20Server
+- Official MCP Registry: https://registry.modelcontextprotocol.io/v0.1/servers/io.github.sanfeng666%2Fopen-intel-mcp/versions/latest
+
+## High-Volume REST APIs & Bulk Cloud Pipelines
+
+- Kalshi & Polymarket Odds API (RapidAPI): https://rapidapi.com/%E5%BC%A0%E4%B8%89%E4%B8%B0/api/kalshi-and-polymarket-prediction-markets-odds-api
+- Direct ATS Jobs API (RapidAPI): https://rapidapi.com/%E5%BC%A0%E4%B8%89%E4%B8%B0/api/direct-ats-jobs-api-greenhouse-ashby-lever1
+- B2B Domain & Tech Stack Enricher (RapidAPI): https://rapidapi.com/%E5%BC%A0%E4%B8%89%E4%B8%B0/api/website-contact-email-mx-and-tech-stack-enricher
+- Apify Bulk Actors: https://apify.com/dreamy_dobsonfly
