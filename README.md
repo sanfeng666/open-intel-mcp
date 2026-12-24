@@ -14,6 +14,8 @@
 
 ## Live Remote MCP Endpoint (No Install, No Auth)
 
+- **Live Kalshi vs Polymarket Spread & Arbitrage Radar**: [`sanfeng666.github.io/open-intel-mcp/arbitrage.html`](https://sanfeng666.github.io/open-intel-mcp/arbitrage.html)
+- **Zero-Code n8n Arbitrage Alert Workflow (Discord/Telegram)**: [`templates/n8n-kalshi-polymarket-arb-alerts.json`](https://github.com/sanfeng666/open-intel-mcp/blob/main/templates/n8n-kalshi-polymarket-arb-alerts.json)
 - **Homepage & Docs**: [`sanfeng666.github.io/open-intel-mcp`](https://sanfeng666.github.io/open-intel-mcp/)
 - **Official MCP Registry ID**: [`io.github.sanfeng666/open-intel-mcp`](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.sanfeng666%2Fopen-intel-mcp/versions/latest)
 - **Glama Connector Profile**: [`glama.ai/mcp/connectors/io.github.sanfeng666/open-intel-mcp`](https://glama.ai/mcp/connectors/io.github.sanfeng666/open-intel-mcp)
@@ -63,10 +65,11 @@ claude mcp add --transport http open-intel https://rapidapi-edge-hub.rapidapi-ed
 
 ---
 
-## Available MCP Tools (5 Read-Only Tools)
+## Available MCP Tools (6 Read-Only Tools)
 
 | Tool | Description | Example Arguments |
 | :--- | :--- | :--- |
+| `find_prediction_market_arbitrage` | Match live Kalshi vs Polymarket contracts with exact Kalshi quadratic fee-adjusted net taker/maker ROI, midpoint divergence, and risk flags | `{"sortBy":"arb","category":"Elections","limit":5}` |
 | `query_prediction_markets` | Query live Kalshi & Polymarket Yes/No odds, spreads, volume, and liquidity in one unified schema | `{"platforms":"kalshi,polymarket","query":"fed,bitcoin,ai","sortBy":"volume24h","limit":5}` |
 | `get_prediction_market_movers` | Top 24-hour probability movers across Kalshi & Polymarket above a volume floor | `{"minVolume24h":5000,"limit":5}` |
 | `search_direct_ats_jobs` | Search live open roles across 125+ direct ATS boards (Greenhouse, Ashby, Lever, SmartRecruiters) | `{"sectors":"AI,DevTools","keywords":"engineer","remoteOnly":true,"minSalaryUsd":180000,"limit":5}` |

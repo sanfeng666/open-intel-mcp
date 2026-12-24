@@ -1,19 +1,21 @@
 # OpenIntel Remote MCP Server
 
-> Zero-install, zero-API-key Streamable HTTP Remote MCP Server on Cloudflare Workers exposing 5 read-only real-time data tools for AI agents.
+> Zero-install, zero-API-key Streamable HTTP Remote MCP Server on Cloudflare Workers exposing 6 read-only real-time data tools for AI agents, plus a live Kalshi vs Polymarket Spread & Arbitrage Radar.
 
 ## Connection
 
 - Endpoint: https://rapidapi-edge-hub.rapidapi-edge-hub.workers.dev/mcp
 - Transport: streamable-http (JSON-RPC 2.0, MCP 2025-03-26 & 2024-11-05)
-- Authentication: none (free interactive tier; capped at 10 markets/jobs or 1 domain per call)
+- Authentication: none (free interactive tier; capped at 5 arb pairs, 10 markets/jobs, or 1 domain per call)
 - Official MCP Registry ID: io.github.sanfeng666/open-intel-mcp
+- Live Spread & Arbitrage Radar: https://sanfeng666.github.io/open-intel-mcp/arbitrage.html
 - Homepage: https://sanfeng666.github.io/open-intel-mcp/
 - Source: https://github.com/sanfeng666/open-intel-mcp
 
-## Tools (5 Read-Only)
+## Tools (6 Read-Only)
 
-- `query_prediction_markets`: Live Kalshi (Trade API v2, synthetic parlays filtered) and Polymarket (Gamma API) Yes/No odds, implied probabilities, spreads, volume, and liquidity.
+- `find_prediction_market_arbitrage`: Live Kalshi vs Polymarket cross-venue contract matching with exact Kalshi quadratic fee-adjusted net taker/maker ROI, midpoint probability divergence, and settlement risk flags.
+- `query_prediction_markets`: Live Kalshi (flagship events, synthetic parlays filtered) and Polymarket (Gamma API) Yes/No odds, implied probabilities, spreads, volume, and liquidity.
 - `get_prediction_market_movers`: Top 24-hour probability movers across Kalshi and Polymarket above a volume floor.
 - `search_direct_ats_jobs`: Live open roles pulled directly from 125+ company ATS JSON endpoints (Greenhouse, Ashby, Lever, SmartRecruiters) with salary and remote filters.
 - `list_ats_companies_directory`: Browse the 125+ verified company ATS board identifiers by sector or platform.

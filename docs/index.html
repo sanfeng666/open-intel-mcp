@@ -210,6 +210,7 @@
       </p>
 
       <div class="badges">
+        <a class="pill" style="border-color: var(--green); color: var(--green);" href="./arbitrage.html">Live Kalshi vs Polymarket Spread Radar &rarr;</a>
         <a href="https://glama.ai/mcp/connectors/io.github.sanfeng666/open-intel-mcp" target="_blank" rel="noopener">
           <img src="https://glama.ai/mcp/connectors/io.github.sanfeng666/open-intel-mcp/badges/score.svg" alt="OpenIntel MCP connector on Glama">
         </a>
@@ -233,7 +234,7 @@
         <span><strong>Registry ID:</strong> <code>io.github.sanfeng666/open-intel-mcp</code></span>
         <span><strong>Transport:</strong> Streamable HTTP (<code>2025-03-26</code> &amp; <code>2024-11-05</code>)</span>
         <span><strong>Auth:</strong> None (free interactive tier)</span>
-        <span><strong>Tools:</strong> 5 read-only</span>
+        <span><strong>Tools:</strong> 6 read-only</span>
       </div>
     </header>
 
@@ -292,7 +293,7 @@ Authentication:   None</code></pre>
     </section>
 
     <section id="tools">
-      <h2>Available MCP Tools (5 Read-Only Tools)</h2>
+      <h2>Available MCP Tools (6 Read-Only Tools)</h2>
       <div class="table-wrap">
         <table>
           <thead>
@@ -303,6 +304,11 @@ Authentication:   None</code></pre>
             </tr>
           </thead>
           <tbody>
+            <tr>
+              <td><code>find_prediction_market_arbitrage</code></td>
+              <td>Match live Kalshi vs Polymarket contracts (Elections, Fed, NBA/NCAA moneylines, Politics) with Kalshi quadratic fee-adjusted net taker/maker ROI, midpoint divergence, and risk flags (top 5/call).</td>
+              <td><code>{"sortBy":"arb","category":"Elections","limit":5}</code></td>
+            </tr>
             <tr>
               <td><code>query_prediction_markets</code></td>
               <td>Query live Kalshi &amp; Polymarket Yes/No odds, spreads, volume, and liquidity in one normalized schema (up to 10/call).</td>

@@ -1,0 +1,219 @@
+{
+  "name": "Kalshi vs Polymarket Cross-Venue Arbitrage & Spread Alerts (Telegram / Discord)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Kalshi vs. Polymarket Cross-Venue Arbitrage Alert Workflow\n\nPolls the OpenIntel Cross-Venue Arbitrage API every 5 minutes and sends an instant alert whenever a matched Kalshi <-> Polymarket contract shows:\n- Executable Net-of-Taker-Fee Arbitrage (`netTakerArbPct >= MIN_NET_ARB_PCT`), OR\n- Large Maker-Edge / Midpoint Divergence (`grossArbPct >= MIN_GROSS_ARB_PCT` or `midpointDivergencePct >= MIN_DIVERGENCE_PP`).\n\n### Setup (2 minutes)\n- [ ] Get a free or $9/mo Pro API key at: https://rapidapi.com/%E5%BC%A0%E4%B8%89%E4%B8%B0/api/kalshi-and-polymarket-prediction-markets-odds-api\n- [ ] Open the **Config & Thresholds** node and paste your `rapidApiKey` + `discordWebhookUrl` (or swap the last node to Telegram).\n- [ ] Adjust `minNetArbPct` (default `0.1`), `minGrossArbPct` (default `1.0`), or `minDivergencePp` (default `2.5`).\n- [ ] Click **Test workflow** to preview live alerts, then toggle **Active** ON.\n\n*Live free radar preview: https://sanfeng666.github.io/open-intel-mcp/arbitrage.html*",
+        "height": 420,
+        "width": 520,
+        "color": 4
+      },
+      "id": "sticky-overview",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -380,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 5
+            }
+          ]
+        }
+      },
+      "id": "schedule-trigger",
+      "name": "Every 5 Minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        200,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cfg-key",
+              "name": "rapidApiKey",
+              "value": "YOUR_RAPIDAPI_KEY_HERE",
+              "type": "string"
+            },
+            {
+              "id": "cfg-host",
+              "name": "rapidApiHost",
+              "value": "kalshi-and-polymarket-prediction-markets-odds-api.p.rapidapi.com",
+              "type": "string"
+            },
+            {
+              "id": "cfg-webhook",
+              "name": "discordWebhookUrl",
+              "value": "https://discord.com/api/webhooks/YOUR_WEBHOOK_ID/YOUR_WEBHOOK_TOKEN",
+              "type": "string"
+            },
+            {
+              "id": "cfg-net",
+              "name": "minNetArbPct",
+              "value": 0.1,
+              "type": "number"
+            },
+            {
+              "id": "cfg-gross",
+              "name": "minGrossArbPct",
+              "value": 1.2,
+              "type": "number"
+            },
+            {
+              "id": "cfg-div",
+              "name": "minDivergencePp",
+              "value": 2.5,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-config",
+      "name": "Config & Thresholds",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        440,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://kalshi-and-polymarket-prediction-markets-odds-api.p.rapidapi.com/v1/markets/arbitrage",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "sortBy",
+              "value": "arb"
+            },
+            {
+              "name": "limit",
+              "value": "50"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-RapidAPI-Key",
+              "value": "={{ $json.rapidApiKey }}"
+            },
+            {
+              "name": "X-RapidAPI-Host",
+              "value": "={{ $json.rapidApiHost }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "fetch-arbs",
+      "name": "Scan Cross-Venue Arbitrage API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        680,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $('Config & Thresholds').first().json;\nconst payload = $input.first().json || {};\nconst opps = Array.isArray(payload.opportunities) ? payload.opportunities : [];\n\nconst staticData = $getWorkflowStaticData('global');\nconst lastSent = staticData.lastSent || {};\nconst now = Date.now();\nconst COOLDOWN_MS = 30 * 60 * 1000; // 30-min dedup cooldown per contract\n\nconst alerts = [];\nfor (const o of opps) {\n  const triggers = [];\n  if (o.netTakerArbPct >= cfg.minNetArbPct) triggers.push(`NET ARB +${o.netTakerArbPct}%`);\n  else if (o.grossArbPct >= cfg.minGrossArbPct) triggers.push(`MAKER EDGE +${o.grossArbPct}%`);\n  if (o.midpointDivergencePct >= cfg.minDivergencePp) triggers.push(`DIV ${o.midpointDivergencePct}pp`);\n  if (triggers.length === 0) continue;\n\n  const prevAt = lastSent[o.matchId] || 0;\n  if (now - prevAt < COOLDOWN_MS) continue;\n  lastSent[o.matchId] = now;\n\n  const legs = o.strategyLegs || {};\n  const msg = [\n    `**[${triggers.join(' | ')}] ${o.eventTitle} — ${o.contractLabel}**`,\n    `Legs: Buy Kalshi **${legs.kalshiSide}** @ ${(legs.kalshiAsk * 100).toFixed(1)}c + Poly **${legs.polymarketSide}** @ ${(legs.polymarketAsk * 100).toFixed(1)}c`,\n    `Gross Cost: $${o.combinedAskCost.toFixed(4)} | Kalshi Taker Fee: $${o.kalshiTakerFee.toFixed(2)} | Net Taker ROI: ${o.netTakerArbPct >= 0 ? '+' : ''}${o.netTakerArbPct}% | Mid Div: ${o.midpointDivergencePct}pp`,\n    `Kalshi: ${o.kalshi.url}`,\n    `Polymarket: ${o.polymarket.url}`,\n    `Risks: ${(o.riskFlags || []).join(', ')}`\n  ].join('\\n');\n\n  alerts.push({ json: { matchId: o.matchId, discordWebhookUrl: cfg.discordWebhookUrl, content: msg, opportunity: o } });\n}\n\nstaticData.lastSent = lastSent;\nreturn alerts.slice(0, 5);"
+      },
+      "id": "filter-dedup",
+      "name": "Filter Thresholds & 30m Dedup",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        920,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.discordWebhookUrl }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ content: $json.content }) }}",
+        "options": {}
+      },
+      "id": "send-alert",
+      "name": "Send Discord Alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1180,
+        80
+      ]
+    }
+  ],
+  "connections": {
+    "Every 5 Minutes": {
+      "main": [
+        [
+          {
+            "node": "Config & Thresholds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config & Thresholds": {
+      "main": [
+        [
+          {
+            "node": "Scan Cross-Venue Arbitrage API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scan Cross-Venue Arbitrage API": {
+      "main": [
+        [
+          {
+            "node": "Filter Thresholds & 30m Dedup",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Thresholds & 30m Dedup": {
+      "main": [
+        [
+          {
+            "node": "Send Discord Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
