@@ -245,7 +245,7 @@
     <div class="topbar">
       <div class="brand">
         <span>OpenIntel Spread Radar</span>
-        <span class="live-dot" id="live-status">LIVE &middot; 60s Feed</span>
+        <span class="live-dot" id="live-status">LIVE CLOB &middot; 60s Feed</span>
       </div>
       <div class="nav-links">
         <a href="https://rapidapi.com/%E5%BC%A0%E4%B8%89%E4%B8%B0/api/kalshi-and-polymarket-prediction-markets-odds-api" target="_blank" rel="noopener">Full JSON API ($9/mo Pro)</a>
@@ -341,7 +341,8 @@
       <div class="card">
         <h3>Exact Fee &amp; Orderbook Math</h3>
         <ul>
-          <li><strong>No midpoint illusions:</strong> Executable arb evaluates both <code>Kalshi YES Ask + Poly NO Ask</code> and <code>Poly YES Ask + Kalshi NO Ask</code> using real CLOB bid/ask orderbooks (<code>NO Ask = 1 - YES Bid</code>).</li>
+          <li><strong>Live CLOB Hydration (Zero Gamma Lag):</strong> Every matched contract is batch-verified against Polymarket's real-time CLOB <code>/books</code> orderbook (eliminating 1–3 min Gamma API phantom arbs on live NBA/NCAA games) with top-of-book share depth.</li>
+          <li><strong>No midpoint illusions:</strong> Executable arb evaluates both <code>Kalshi YES Ask + Poly NO Ask</code> and <code>Poly YES Ask + Kalshi NO Ask</code> using live orderbooks (<code>NO Ask = 1 - YES Bid</code>).</li>
           <li><strong>Kalshi quadratic taker fee:</strong> <code>ceil(0.07 &times; multiplier &times; P &times; (1 - P))</code> deducted per leg before reporting <code>Net Taker Arb %</code>.</li>
           <li><strong>Maker-edge visibility:</strong> Contracts with combined ask &lt; $1.00 where Kalshi's taker fee absorbs the edge are flagged as <code>MAKER EDGE</code> for limit-order execution.</li>
         </ul>
@@ -454,7 +455,7 @@
                   "</td>" +
                   '<td class="mono">' +
                     "<div>Bid/Ask: <strong>" + fmtCents(o.polymarket.yesBid) + " / " + fmtCents(o.polymarket.yesAsk) + "</strong></div>" +
-                    '<div class="meta-mini">Mid: ' + esc(o.polymarketMidPct) + "%</div>" +
+                    '<div class="meta-mini">Mid: ' + esc(o.polymarketMidPct) + "%" + (o.polymarket.yesAskSize ? " &middot; Ask " + Math.round(o.polymarket.yesAskSize) + " sh" : "") + (o.polymarket.quoteSource === "live_clob" ? " &middot; CLOB" : "") + "</div>" +
                   "</td>" +
                   "<td>" +
                     '<div class="legs-box">' +
